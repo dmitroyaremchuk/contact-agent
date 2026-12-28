@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>База ріелторів</title>
+<meta name="claude:search" content="Довідник ріелторів, інвестиційних агентств і забудовників в Іспанії та на Балі. Можна шукати, фільтрувати за країною, мовою сайту й каналом зв'язку, відкривати WhatsApp або сайт, копіювати контакти в таблицю. Синя шапка з пошуком і список компаній. Contact directory, realtor database, CRM list.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10131f);--ink:light-dark(#151826,#eef0fa);--dim:light-dark(#575d74,#a5abc4);--line:light-dark(#dde0ea,#2b3148);--soft:light-dark(#eef1fd,#1c2340);--blue:#2142c7;--link:light-dark(#2142c7,#9db1ff);--coral:#ff6a4d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+header,main{padding-inline:max(5vw,16px)}
+header>*,main>*{max-width:1160px;margin-inline:auto}
+header{background:var(--blue);color:#fff;padding-block:clamp(24px,4vw,48px) 24px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 auto 8px;font-weight:700;letter-spacing:-.02em}
+header p{margin:0 auto 22px;max-width:1160px;color:#dfe5ff}
+input,select,button,.b{font:inherit;min-height:44px;border-radius:8px}
+#q{width:100%;min-height:54px;border:0;padding:0 18px;font-size:18px;background:#fff;color:#151826}
+#q::placeholder{color:#5b6178}
+.f{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.f select{flex:1 1 170px;border:1px solid #8ea2f5;background:#1a36aa;color:#fff;padding:0 12px;font-size:16px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:18px;border-bottom:1px solid var(--line)}
+.bar b{font-size:20px}
+button,.b{display:inline-flex;align-items:center;justify-content:center;padding:0 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;font-weight:500}
+button:hover,.b:hover{background:var(--soft)}
+.b.wa{background:var(--coral);border-color:var(--coral);color:#24100b}
+.b.wa:hover{filter:brightness(1.06)}
+ul{list-style:none;padding:0;margin-block:0 48px}
+li{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) auto;gap:8px 28px;padding-block:20px;border-bottom:1px solid var(--line);align-items:start}
+h2{font-size:19px;line-height:1.25;margin:0 0 4px}
+.m{color:var(--dim);font-size:15px;margin:0}
+.l{display:inline-block;margin-top:8px;background:var(--soft);border-radius:6px;padding:2px 9px;font-size:14px}
+.c{display:grid;gap:4px}.c a,.s a{color:var(--link);overflow-wrap:anywhere}
+.s{font-size:15px;display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px}
+.a{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;width:236px}
+.a>*{flex:1 1 108px}
+#none{padding-block:40px}
+@media(max-width:860px){li{grid-template-columns:minmax(0,1fr)}.a{width:auto;justify-content:start}.a>*{flex:0 1 150px}}
+</style></head><body>
+<header>
+<h1>База ріелторів</h1><p id="sum"></p>
+<div><input id="q" type="search" placeholder="Назва, місто, телефон або email" aria-label="Пошук">
+<div class="f">
+<select id="country" aria-label="Країна"><option value="">Усі країни</option></select>
+<select id="lang" aria-label="Мова сайту"><option value="">Будь-яка мова сайту</option><option value="рос">Російська</option><option value="укр">Українська</option></select>
+<select id="has" aria-label="Канал зв'язку"><option value="">Усі канали</option><option value="wa">Є WhatsApp</option><option value="phone">Є телефон</option><option value="email">Є email</option></select>
+<select id="kind" aria-label="Тип компанії"><option value="">Усі типи</option></select>
+</div></div>
+</header>
+<main>
+<div class="bar"><b id="n" aria-live="polite"></b><button id="copy">Скопіювати список для таблиці</button></div>
+<ul id="list"></ul>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i),F=['q','country','lang','has','kind'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),url=u=>/^https?:\/\//.test(u)?esc(u):'#';
+const ext=(u,t)=>`<a href="${url(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+const word=n=>{const a=n%10,b=n%100;return a==1&&b!=11?'контакт':a>1&&a<5&&(b<12||b>14)?'контакти':'контактів'};
+for(const k of ['country','kind'])for(const v of [...new Set(D.rows.map(r=>r[k]))].sort())$(k).add(new Option(v[0].toUpperCase()+v.slice(1),v));
+const cnt=f=>D.rows.filter(f).length;
+$('sum').textContent=[...new Set(D.rows.map(r=>r.country))].map(c=>c+': '+cnt(r=>r.country==c)).join(', ')+'. З WhatsApp: '+cnt(r=>r.wa)+'. Оновлено '+D.updated.split('-').reverse().join('.')+'.';
+try{const s=JSON.parse(localStorage.contactFilters||'{}');F.forEach(i=>{if(s[i])$(i).value=s[i]})}catch{}
+let shown=[];
+const card=(r,i)=>`<li><div><h2>${esc(r.name)}</h2><p class="m">${esc([r.city,r.country].filter((x,j,a)=>x&&a.indexOf(x)==j).join(', '))}. ${esc(r.kind[0].toUpperCase()+r.kind.slice(1))}</p>${r.lang?`<span class="l">Сайт: ${esc(r.lang)}</span>`:''}</div>
+<div class="c">${r.phones.map(p=>`<a href="tel:${esc(p)}">${esc(p)}</a>`).join('')}${r.emails.map(e=>`<a href="mailto:${esc(e)}">${esc(e)}</a>`).join('')}
+<div class="s">${Object.entries(r.social).map(([k,v])=>ext(v,k)).join('')}${ext(r.source,'Звідки контакт')}</div></div>
+<div class="a">${r.wa?`<a class="b wa" href="${url(r.wa)}" target="_blank" rel="noopener">WhatsApp</a>`:''}<a class="b" href="${url(r.site)}" target="_blank" rel="noopener">Сайт</a><button data-i="${i}">Копіювати</button></div></li>`;
+const draw=()=>{const f=Object.fromEntries(F.map(i=>[i,$(i).value])),q=f.q.toLowerCase().trim(),d=q.replace(/[\s()-]/g,'');
+shown=D.rows.filter(r=>{const t=[r.name,r.city,r.country,r.kind,r.site,...r.phones,...r.emails].join(' ').toLowerCase();
+return(!q||t.includes(q)||(/^\+?\d+$/.test(d)&&t.includes(d)))&&(!f.country||r.country==f.country)&&(!f.kind||r.kind==f.kind)&&(!f.lang||r.lang.includes(f.lang))&&(!f.has||(f.has=='wa'?r.wa:r[f.has+'s'].length))});
+$('n').textContent=shown.length+' '+word(shown.length);
+$('list').innerHTML=shown.map(card).join('')||'<li id="none">Нічого не знайдено. Змініть пошук або фільтри.</li>';
+try{localStorage.contactFilters=JSON.stringify(f)}catch{}};
+const copy=async(b,text)=>{const t=b.textContent;try{await navigator.clipboard.writeText(text);b.textContent='Скопійовано'}catch{b.textContent='Не вдалося'}setTimeout(()=>b.textContent=t,1500)};
+F.forEach(i=>$(i).addEventListener('input',draw));
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=shown[b.dataset.i];
+copy(b,[r.name,...r.phones,r.wa,...r.emails,r.site,...Object.values(r.social)].filter(Boolean).join('\n'))});
+// Апостроф перед + не дає таблиці перетворити телефон на число
+const cell=s=>/^[+=@-]/.test(s)?"'"+s:s;
+$('copy').addEventListener('click',e=>copy(e.target,[['Назва','Країна','Місто','Тип','Мова сайту','Телефон','WhatsApp','Email','Сайт','Instagram','Facebook','Telegram','LinkedIn'],
+...shown.map(r=>[r.name,r.country,r.city,r.kind,r.lang,r.phones.join(', '),r.wa,r.emails.join(', '),r.site,...['Instagram','Facebook','Telegram','LinkedIn'].map(k=>r.social[k]||'')])].map(r=>r.map(c=>cell(String(c).replace(/[\t\n]/g,' '))).join('\t')).join('\n')));
+draw();
+}</script></body></html>
